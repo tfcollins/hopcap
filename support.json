@@ -51,7 +51,7 @@
           "tier": 2,
           "workflow": "hw-test-adrv9361.yml",
           "evidence": "https://tfcollins.github.io/hopcap/reports/2026-11-26-lablp-hop-timing.html",
-          "note": "Tick-timed AD9361 FastLock pin-select hop (CTRL_IN[3:1]) of RX and TX together; every hop lands 2.2-13.4 us after its Tick timestamp over 3-boot repeat runs (window 1-15 us)"
+          "note": "Tick-timed AD9361 FastLock pin-select hop (CTRL_IN[3:1]) of RX and TX together; every hop lands 2.2-13.4 us after its Tick timestamp over 3-boot repeat runs at a 1.25 s period (window 1-15 us)"
         },
         "stream-gate": {
           "status": "validated",
