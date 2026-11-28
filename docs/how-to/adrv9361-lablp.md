@@ -56,8 +56,8 @@ baseband at `tx_lo - rx_lo + f_dds`. `FastLockPlan.validate()` rejects:
   late hops of the first bring-up. FastLock runs now schedule their rises without
   REPORT_COMPLETION: each edge is recorded as `SCHEDULED` at its requested tick, and the run
   proves the edges fired on time from Tick's late and overflow counters, which must not move.
-  The completion window no longer limits the period. The 1 s floor stays because it is the
-  envelope that has been validated.
+  The completion window no longer limits the period. The validator still requires at least 1 s.
+  Both lablp timing runs in the report used a 1.25 s period.
 
 The two example plans run at 15.36 MSPS with LOs near 2.4 GHz and a 1.25 s period. The period is
 not a whole second, so the hops sample several phases of the PPS second. Both plans include
