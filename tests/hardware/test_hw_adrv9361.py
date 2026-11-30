@@ -18,8 +18,18 @@ What is proved, per boot:
   superseded, every window holds the full capture, and its loopback tone is the slot's
   (TX LO - RX LO + f_dds, so the RX and the TX profile both switched).
 
+* timestamps (gated): the vrt49 time base is LOCKED before the stream and still LOCKED after
+  it with no missed PPS and no resync, and every in-capture VRT timestamp step is sample-exact
+  -- the same check the ZU11EG reference (``test_hw_hopcap.py``) makes on its gated run.
+
 Across boots: the per-boot mean latency agrees within ``boot_spread_ns`` and sits within
 ``mean_tolerance_ns`` of the pinned ``mean_ns``.
+
+Known issue, reported and not judged: in the gapless run the packet *after* one that crosses a
+PPS edge is stamped 2.6-7.2 us short of its sample count (5-17 such steps per boot, 2026-11-28).
+Gated windows are 4 ms and do not cross a PPS edge, so they never see it; nor does the
+reference, whose gated run has no second crossings either. Tracked in
+https://github.com/tfcollins/hopcap/issues/20.
 """
 
 from __future__ import annotations
@@ -131,6 +141,37 @@ def test_gated_windows_carry_the_slots_rx_and_tx_tone(session):
         if abs(tone - want) > 5 * fs / len(z):
             wrong.append((h["index"], h["slot"], round(tone), want))
     assert not wrong, f"window tone != slot tone: {wrong}"
+
+
+def test_gated_vrt_timestamps_are_sample_exact(session):
+    m = _manifest(session, "run")
+    tb = m["time_base"]
+    armed, after, st = tb["armed"]["after_arm"], tb["after"], tb["stamps"]
+    assert armed["lock_state"] == "locked", tb["armed"]
+    assert after["lock_state"] == "locked" and after["missed"] == armed["missed"], after
+    assert not after["resync_sticky"], after
+    assert st["steps_checked"] > 0 and st["zero_stamps"] == 0, st
+    assert st["step_errors"] == 0 and st["non_increasing"] == 0, st
+
+
+def test_gapless_vrt_timestamps_report(session):
+    """Report-only: gapless stamp steps, including the known post-PPS short step."""
+    st = _manifest(session, "gapless")["time_base"]["stamps"]
+    assert st["steps_checked"] > 0 and st["zero_stamps"] == 0 and st["non_increasing"] == 0, st
+    print(
+        json.dumps(
+            {
+                k: st[k]
+                for k in (
+                    "steps_checked",
+                    "step_errors",
+                    "second_crossings",
+                    "crossing_residual_ps_min",
+                    "crossing_residual_ps_max",
+                )
+            }
+        )
+    )
 
 
 @pytest.mark.skipif(len(SESSIONS) < 2, reason="repeat-run agreement needs two or more boots")

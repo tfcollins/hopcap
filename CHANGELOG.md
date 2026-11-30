@@ -6,6 +6,9 @@ Notable changes to hopcap, newest first. Each entry names the pull request that 
 
 ### Added
 
+- ADRV9361-Z7035 VRT timestamps: `test_gated_vrt_timestamps_are_sample_exact` makes the ZU11EG
+  reference's gated timestamp checks on this board, and `support.json` lists `timestamps` as
+  validated on `hw-test-adrv9361.yml`. The gapless post-PPS short step is report-only (#20). (#19)
 - ADRV9361-Z7035 hop timing report for the lablp CI runs, and `adrv9361-z7035` rows in
   `support.json`: `fastlock-hop`, `stream-gate` and `vrt-udp-1g` are validated at tier 2 by
   `hw-test-adrv9361.yml` (#17).
