@@ -66,6 +66,13 @@
           "workflow": "hw-test-adrv9361.yml",
           "evidence": "https://tfcollins.github.io/hopcap/reports/2026-11-26-lablp-hop-timing.html",
           "note": "1G SFP to the nemo runner; gapless and gated runs with zero tap drops"
+        },
+        "timestamps": {
+          "status": "validated",
+          "tier": 2,
+          "workflow": "hw-test-adrv9361.yml",
+          "evidence": "https://tfcollins.github.io/hopcap/reports/2026-11-30-lablp-vrt-timestamps.html",
+          "note": "sample-exact VRT timestamps in every gated window, 3/3 boots; gapless post-PPS short step tracked in #20"
         }
       }
     }

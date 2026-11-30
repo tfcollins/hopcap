@@ -28,7 +28,8 @@ Across boots: the per-boot mean latency agrees within ``boot_spread_ns`` and sit
 Known issue, reported and not judged: in the gapless run the packet *after* one that crosses a
 PPS edge is stamped 2.6-7.2 us short of its sample count (5-17 such steps per boot, 2026-11-28).
 Gated windows are 4 ms and do not cross a PPS edge, so they never see it; nor does the
-reference, whose gated run has no second crossings either.
+reference, whose gated run has no second crossings either. Tracked in
+https://github.com/tfcollins/hopcap/issues/20.
 """
 
 from __future__ import annotations
