@@ -20,9 +20,11 @@ Exceptions to know before you rely on a row:
   is stamped short of its sample count. Gated windows never cross a PPS edge, so the gated
   timestamp assertion is not affected. The gapless check is report-only until
   [#20](https://github.com/tfcollins/hopcap/issues/20) is fixed.
-- **`timed-dma` profile (ZU11EG).** `assemble_workspace.py --profile timed-dma` and the matching
-  boot set build and pass their offline checks. `STATUS.md` records that the boot set had not yet
-  been booted on `tron`. `support.json` has no row for it.
+- **`timed-dma` profile (ZU11EG).** Built with `assemble_workspace.py --profile timed-dma` and
+  booted on `tron` (2026-11-24): the libdatax P3b hardware suite passed 33/33 on the image built
+  from `daebc81` (PR #15; libdatax pins it in `tests/hardware/images.json`). Its validation belongs
+  to libdatax's `hw-test.yml` (`-f place=tron -f image=timed-dma`), so hopcap's `support.json` has
+  no row for it.
 - **ZU11EG hardware runs are by dispatch only.** The nightly `hw-test.yml` schedule runs the
   read-only preflight job; its `hardware` job is skipped unless the workflow is dispatched (for
   example [run 46387935335](https://github.com/tfcollins/hopcap/actions/runs/46387935335)). The
