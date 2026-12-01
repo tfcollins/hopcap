@@ -44,6 +44,23 @@ FRAMER_IIO_NAME = "vrt49_framer"  # iio-vrt49-buffer.c indio_dev->name (probe on
 TICK_IIO_NAME = "axi-timed-command-scheduler"
 
 
+# hopcap#20 ruling (a): a gapless capture's post-PPS re-anchor step is exempt when it is a whole
+# number of samples up to the measured excess of beats per PPS over nominal (TB_PPS_PERIOD,
+# before and after the hops) plus this margin, since the excess moves second to second.
+REANCHOR_MARGIN_BEATS = 32
+
+
+def reanchor_bound(pps_before: dict | None, pps_after: dict | None, nominal: int) -> int | None:
+    """``stamps.check``'s ``reanchor_max_beats`` for a gapless run: the larger measured excess
+    of beats per PPS over ``nominal`` (never below 0) plus the margin; None if none measured."""
+    measured = [
+        int(p["beats_per_pps"]) for p in (pps_before, pps_after) if p and p.get("beats_per_pps")
+    ]
+    if not measured:
+        return None
+    return max(max(measured) - nominal, 0) + REANCHOR_MARGIN_BEATS
+
+
 @dataclass
 class RunConfig:
     plan: HopPlan | FastLockPlan
@@ -543,6 +560,7 @@ def _finish_gapless(
     q32 = tb_armed["after_arm"]["ps_per_sample_q32"]
     pps = pps_after or pps_before or {}
     beats_per_pps = int(pps.get("beats_per_pps") or plan.sample_rate_hz)
+    reanchor_max_beats = reanchor_bound(pps_before, pps_after, plan.sample_rate_hz)
     stream = hoptiming.SampleStream.from_records(
         records,
         tick_hz=tick_hz,
@@ -622,7 +640,10 @@ def _finish_gapless(
             "pps_period_after": pps_after,
             "beats_per_pps_used": beats_per_pps,
             "stamps": stamps_mod.check(
-                records, ps_per_sample_q32=q32, expected_peer=cfg.expected_peer
+                records,
+                ps_per_sample_q32=q32,
+                expected_peer=cfg.expected_peer,
+                reanchor_max_beats=reanchor_max_beats,
             ),
         },
         "counters": {

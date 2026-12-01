@@ -6,6 +6,13 @@ Notable changes to hopcap, newest first. Each entry names the pull request that 
 
 ### Added
 
+- Gapless VRT timestamps: `stamps.check(..., reanchor_max_beats=)` counts the one post-PPS
+  re-anchor step per crossing (whole samples, at most the measured beats-per-PPS excess plus
+  `REANCHOR_MARGIN_BEATS`) as `reanchors` / `reanchor_beats` instead of a step error. The
+  gapless run sets the bound from `TB_PPS_PERIOD`; gated runs keep it off. This is #20's ruling
+  (a): the short step is the nominal-rate carry running ahead of a fast sample clock
+  (vrt49 #100). The hardware check stays report-only until the vrt49 pin carries #100's
+  borrow-rounding fix.
 - Documentation refresh: `docs/how-to/reproduce-hardware-results.md` (validated features per
   board, exceptions, prerequisites, `gh workflow run` commands with the workflows' exact inputs,
   CI evidence), current status in `README.md` and the docs home page, and `STATUS.md` brought up

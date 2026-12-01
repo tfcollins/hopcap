@@ -25,11 +25,14 @@ What is proved, per boot:
 Across boots: the per-boot mean latency agrees within ``boot_spread_ns`` and sits within
 ``mean_tolerance_ns`` of the pinned ``mean_ns``.
 
-Known issue, reported and not judged: in the gapless run the packet *after* one that crosses a
-PPS edge is stamped 2.6-7.2 us short of its sample count (5-17 such steps per boot, 2026-11-28).
-Gated windows are 4 ms and do not cross a PPS edge, so they never see it; nor does the
-reference, whose gated run has no second crossings either. Tracked in
-https://github.com/tfcollins/hopcap/issues/20.
+Gapless stamps, reported and not yet judged: the packet *after* one that crosses a PPS edge is
+stamped 2.6-7.2 us short of its sample count (5-17 such steps per boot, 2026-11-28). Cause
+(vrt49 #100): lablp's sample clock runs P > N beats per PPS, so the framer's nominal-rate carry
+advances int_secs up to P - N beats before the real edge, which then re-anchors the stamp.
+Ruling (a) (https://github.com/tfcollins/hopcap/issues/20): that one step per crossing is
+expected; ``stamps.check`` counts it as a re-anchor when it is whole samples within the
+measured P - N plus a margin. The report becomes an assertion once the vrt49 pin includes
+#100's +2 ps borrow-rounding fix, which would otherwise make it flaky.
 """
 
 from __future__ import annotations
@@ -155,7 +158,7 @@ def test_gated_vrt_timestamps_are_sample_exact(session):
 
 
 def test_gapless_vrt_timestamps_report(session):
-    """Report-only: gapless stamp steps, including the known post-PPS short step."""
+    """Report-only: gapless stamp steps and post-PPS re-anchors (hopcap#20 ruling (a))."""
     st = _manifest(session, "gapless")["time_base"]["stamps"]
     assert st["steps_checked"] > 0 and st["zero_stamps"] == 0 and st["non_increasing"] == 0, st
     print(
@@ -168,6 +171,9 @@ def test_gapless_vrt_timestamps_report(session):
                     "second_crossings",
                     "crossing_residual_ps_min",
                     "crossing_residual_ps_max",
+                    "reanchor_max_beats",
+                    "reanchors",
+                    "reanchor_beats",
                 )
             }
         )
