@@ -1,13 +1,18 @@
 # hopcap
 
-**Hard-timed Talise FHM hop, hardware-settled and gated capture, hop frequency in VITA 49.2
-Context, over 10G SFP+ or QSFP — on the ADRV9009-ZU11EG.**
+**Hard-timed FHM hop, hardware-settled and gated capture, hop frequency in VITA 49.2
+Context, with VRT49 over UDP, on the ADRV9009-ZU11EG (10G) and the ADRV9361-Z7035 (1G).**
 
 ```{admonition} Status
-:class: warning
-In development. The RTL, host runner and build pipeline exist and are tested offline; the
-composite bitstream and the first hardware run on `tron` are tracked in `STATUS.md`. Nothing
-on this site claims a hardware-validated result until a dated report under *Reports* says so.
+:class: note
+Validated on hardware on two boards. The ADRV9009-ZU11EG on `tron` (Talise FHM hop, gated
+capture, 10G SFP+ or QSFP, sample-exact VRT timestamps) and the ADRV9361-Z7035 on `lablp`
+(Tick-timed AD9361 FastLock RX+TX hops, gated capture, 1G SFP, sample-exact gated timestamps)
+both pass their hardware workflows. Talise settle time is still a configured knob, not a
+measurement, and one ADRV9361-Z7035 gapless timestamp issue is open
+([#20](https://github.com/tfcollins/hopcap/issues/20)). The matrix, prerequisites and commands are
+in [Reproduce the hardware results](how-to/reproduce-hardware-results.md); each claim links a
+dated report under *Reports*.
 ```
 
 hopcap composes two upstream projects into one example of the DataX radar-tracking proposal's
@@ -41,6 +46,7 @@ tutorials/first-hardware-run
 :caption: How-to
 
 how-to/build
+how-to/reproduce-hardware-results
 how-to/tron-nemo-runbook
 how-to/adrv9361-lablp
 how-to/decode-and-replay

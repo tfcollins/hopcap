@@ -1,4 +1,23 @@
-# STATUS — 2026-11-05 — END TO END on tron over SFP+ (default port) with real VRT timestamps: Tick→FHM→hop controller→Context→SFP+→nemo 82599 captures tagged with hop frequency; QSFP lane 0 still selectable
+# STATUS — 2026-11-30 — two platforms validated on hardware: ADRV9009-ZU11EG (tron) and ADRV9361-Z7035 (lablp)
+
+## ADRV9361-Z7035 on lablp (2026-11-26 .. 2026-11-30) — validated by `hw-test-adrv9361.yml`
+Tick-timed AD9361 FastLock RX+TX hops, HOP2 capture gating, `tap_accept` time base, runtime PL
+load on stock Kuiper (#16). Hops land 2.2–13.4 µs after their Tick timestamp, inside the 1–15 µs
+window (report `docs/reports/2026-11-26-lablp-hop-timing.md`, #17, #18). Gated VRT timestamps are
+sample-exact on 3/3 boots (`docs/reports/2026-11-30-lablp-vrt-timestamps.md`, #19). CI: run
+45842846376 (#16), 46372757213 (#19), scheduled run 46405892854 on main d724b57, all success.
+- Open: gapless packet after a PPS edge is stamped 2.6–7.2 µs short (issue #20); the gapless
+  check stays report-only until it is fixed.
+
+## ADRV9009-ZU11EG on tron — last hardware dispatch 2026-11-06
+Last successful dispatched `hw-test.yml`: run 42171590634 on main (2026-11-06). The nightly
+schedule runs only the preflight job; the hardware job needs a dispatch.
+`timed-dma` profile (#15): assembled and built as a JTAG boot set (section below); not yet booted
+on tron. Reproduction commands: `docs/how-to/reproduce-hardware-results.md`.
+
+## (older sections below keep their original dates)
+
+## Headline of 2026-11-05: STATUS — 2026-11-05 — END TO END on tron over SFP+ (default port) with real VRT timestamps: Tick→FHM→hop controller→Context→SFP+→nemo 82599 captures tagged with hop frequency; QSFP lane 0 still selectable
 
 ## libdatax P3b timed-dma boot set (2026-11-24) — BUILT, JTAG set, not yet booted
 hopcap#14 on branch `p3b-timed-dma`: `build_boot_artifacts.sh --profile timed-dma` (SFP only)
