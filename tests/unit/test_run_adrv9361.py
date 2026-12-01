@@ -15,6 +15,7 @@ from fakes import FakeMmio, FakeSysfs, FakeTickDevice, FakeTimeBase
 from synth import stream_for_plan
 from test_fastlock import FakeAd9361, FakeDebugfsShell
 
+from hopcap import run as run_mod
 from hopcap.fastlock import REG_RX_FASTLOCK_SETUP, REG_TX_FASTLOCK_SETUP, FastLockBank, PhyRegs
 from hopcap.framer import FramerConfig
 from hopcap.hopctrl import HopCtrlRegs
@@ -163,6 +164,19 @@ def test_adrv9361_run_live(tmp_path):
     assert tb["pps_period_before"]["beats_per_pps"] == FS + 100
     assert tb["armed"]["after_arm"]["pps_source"] == "tick"
     assert tb["stamps"]["step_errors"] == 0 and tb["stamps"]["steps_checked"] > 0
+    # gated windows never cross a PPS edge: no re-anchor exemption (hopcap#20)
+    assert tb["stamps"]["reanchor_max_beats"] is None and tb["stamps"]["reanchors"] == 0
+
+
+def test_gapless_reanchor_bound_is_the_measured_excess_plus_margin():
+    """hopcap#20 ruling (a): the bound follows the larger measured beats-per-PPS excess."""
+    margin = run_mod.REANCHOR_MARGIN_BEATS
+    assert run_mod.reanchor_bound({"beats_per_pps": FS + 100}, None, FS) == 100 + margin
+    both = run_mod.reanchor_bound({"beats_per_pps": FS + 38}, {"beats_per_pps": FS + 112}, FS)
+    assert both == 112 + margin
+    assert run_mod.reanchor_bound({"beats_per_pps": FS - 20}, None, FS) == margin  # slow clock
+    assert run_mod.reanchor_bound(None, None, FS) is None
+    assert run_mod.reanchor_bound({}, {"beats_per_pps": None}, FS) is None
 
 
 def test_adrv9361_run_refuses_a_tick_not_at_50_mhz(tmp_path):
