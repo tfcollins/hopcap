@@ -6,6 +6,10 @@ Notable changes to hopcap, newest first. Each entry names the pull request that 
 
 ### Added
 
+- Documentation refresh: `docs/how-to/reproduce-hardware-results.md` (validated features per
+  board, exceptions, prerequisites, `gh workflow run` commands with the workflows' exact inputs,
+  CI evidence), current status in `README.md` and the docs home page, and `STATUS.md` brought up
+  to 2026-11-30.
 - ADRV9361-Z7035 VRT timestamps: `test_gated_vrt_timestamps_are_sample_exact` makes the ZU11EG
   reference's gated timestamp checks on this board, and `support.json` lists `timestamps` as
   validated on `hw-test-adrv9361.yml`. The gapless post-PPS short step is report-only (#20). (#19)

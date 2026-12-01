@@ -33,3 +33,11 @@ Tick's `pps_in` comes from `tick_pps_select_0`. It uses a qualified external 1PP
 (`sel_ext`) and `gpio_i[21]` (`ext_alive`). The selection rule, the no-spurious-edge
 guarantee and what "aligned" means without an external PPS are covered in
 [Tick's 1PPS](pps.md).
+
+## The ADRV9361-Z7035 variant
+
+The `adrv9361` profile keeps the same controller but moves the hop to the AD9361: Tick
+`gpio_out[2:0]` drives CTRL_IN[3:1] (FastLock profile k for RX and TX together) and `gpio_out[3]`
+is the controller's event. Tick runs at 50 MHz, the controller at 100 MHz, and an internal
+`tick_pps_gen` replaces the PPS selector. See
+[Run on the ADRV9361-Z7035](../how-to/adrv9361-lablp.md).

@@ -3,6 +3,9 @@
 Everything is pinned by `pins.json`; `tests/unit/test_pins.py` fails if the submodules or
 vrt49's own ADI HDL / Corundum / Linux pins drift from it.
 
+The steps and CI commands to repeat the validated hardware runs are in
+[Reproduce the hardware results](reproduce-hardware-results.md).
+
 ## Pick the port
 
 tron streams over one of two cages, and the bitstream, the boot set and the run must agree on it
