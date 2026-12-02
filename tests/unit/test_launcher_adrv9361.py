@@ -77,6 +77,35 @@ def test_environment_guards(tmp_path):
         launcher.require_env(env)
 
 
+# An acquired place lists "Acquired resource" sections, not "Matching resource" ones (shape
+# from tick CI run 46768817833); their parameters carry lab addresses. Placeholder values.
+SHOW_ACQUIRED = """Place 'lablp':
+  tags: daughter-board=adrv9361z7035, carrier=adrv1crr-fmc, boot-strategy=BootFPGASoCTFTP
+  matches:
+    lablp.local/tlab/*
+  acquired: nemo/someone
+  acquired resources:
+    lablp.local/tlab/NetworkService/NetworkService
+  changed: 2026-12-01 20:53:49.797025
+Acquired resource 'NetworkService' (lablp.local/tlab/NetworkService/NetworkService):
+  {'acquired': 'nemo',
+   'params': {'address': '192.0.2.77', 'username': 'root'}}
+Acquired resource 'HomeAssistantOutlet' (lablp.local/tlab/HomeAssistantOutlet/HomeAssistantOutlet):
+  {'params': {'entity_id': 'switch.placeholder',
+              'token': 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.abc'}}
+"""
+
+
+def test_place_listing_of_an_acquired_place_keeps_only_the_place_section():
+    header = launcher.place_header(SHOW_ACQUIRED)
+    assert header == SHOW_ACQUIRED[: SHOW_ACQUIRED.index("Acquired resource")]
+    for leaked in ("192.0.2.77", "switch.placeholder", "eyJ", "Acquired resource", "params"):
+        assert leaked not in header, leaked
+    launcher.check_place(header)
+    assert not launcher.released(header)
+    assert launcher.changed(header) == "2026-12-01 20:53:49.797025"
+
+
 def test_place_listing_never_keeps_the_outlet_token():
     header = launcher.place_header(SHOW)
     assert "eyJ" not in header and "token" not in header.lower()

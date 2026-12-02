@@ -102,9 +102,12 @@ def scrub(text: str) -> str:
 
 def place_header(show: str) -> str:
     """The place's own lines only: resource details (outlet credentials) follow them."""
+    # The place section is "Place '...':" plus indented lines. labgrid then prints
+    # "Matching resource" sections, or "Acquired resource" ones when the place is acquired
+    # (tick CI run 46768817833); stop at the first unindented line, as preflight.py does.
     out = []
-    for line in show.splitlines():
-        if line.startswith("Matching resource"):
+    for i, line in enumerate(show.splitlines()):
+        if i and line and not line.startswith(" "):
             break
         out.append(line)
     return scrub("\n".join(out) + "\n")
