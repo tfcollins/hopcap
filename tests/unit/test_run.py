@@ -95,6 +95,10 @@ def test_run_live_produces_a_verified_bundle_with_every_hop_ok(tmp_path):
     assert [h["disposition"] for h in report.manifest["hops"]] == ["ok"] * 4
     assert report.manifest["counters"]["framer"]["v49_tx_dropped_packets"] == 0
     assert report.manifest["counters"]["host_before"]["rx_missed_errors"] == 0
+    # what the framer sent before the receiver bound is recorded apart from the run's delta
+    assert set(report.manifest["counters"]["framer_before_rx_start"]) == set(
+        report.manifest["counters"]["framer"]
+    )
     assert report.manifest["tick"]["late_count_delta"] == 0
     assert report.manifest["hopctrl"]["after"]["epoch"] == 4
     assert mmio.enabled is False, "controller left disabled (gate open) after the run"

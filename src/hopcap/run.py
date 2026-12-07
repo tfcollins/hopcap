@@ -340,6 +340,9 @@ def run_live(cfg: RunConfig, c: Components) -> RunReport:
         pps_before = c.pps_period() if c.pps_period else None
         c.receiver.start()
         receiver_started = True
+        # configure() enabled the framer before the time-base arm settle: everything it sent
+        # until now went to a closed port. Mark the point so sent - received is accountable.
+        framer_at_rx_start = framer_mod.counters(c.framer)
         if fastlock:
             c.stager.prepare(fl_plan)  # store RX+TX profiles, recall 0 (pin select still off)
         tick.park_trigger_low(lead_ticks=max(tick_hz // 100, 4 * rtt))
@@ -427,6 +430,9 @@ def run_live(cfg: RunConfig, c: Components) -> RunReport:
             tb_after=tb_after,
             framer_before=framer_before,
             framer_after=framer_after,
+            framer_at_rx_start=framer_at_rx_start,
+            host_before=host_before,
+            host_after=host_after,
             rx_summary=rx_summary,
             hc_before=hc_before,
             hc_after=hc_after,
@@ -461,6 +467,7 @@ def run_live(cfg: RunConfig, c: Components) -> RunReport:
         "framer_before": framer_before,
         "framer_after": framer_after,
         "framer": framer_mod.delta(framer_before, framer_after),
+        "framer_before_rx_start": framer_mod.delta(framer_before, framer_at_rx_start),
         "host_before": host_before,
         "host_after": host_after,
         "receiver": rx_summary,
@@ -541,6 +548,9 @@ def _finish_gapless(
     tb_after,
     framer_before,
     framer_after,
+    framer_at_rx_start,
+    host_before,
+    host_after,
     rx_summary,
     hc_before,
     hc_after,
@@ -648,6 +658,10 @@ def _finish_gapless(
         },
         "counters": {
             "framer": framer_mod.delta(framer_before, framer_after),
+            # sent while no receiver was bound (time-base arm settle): not loss
+            "framer_before_rx_start": framer_mod.delta(framer_before, framer_at_rx_start),
+            "host_before": host_before,
+            "host_after": host_after,
             "receiver": rx_summary,
         },
         "fastlock": {
