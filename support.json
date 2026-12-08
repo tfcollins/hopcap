@@ -26,14 +26,14 @@
           "tier": 2,
           "workflow": "hw-test.yml",
           "evidence": "https://tfcollins.github.io/hopcap/reports/2026-10-25-tron-vrt-timestamps.html",
-          "note": "sample-exact VRT timestamps; QSFP lane 0 (2026-10-25), SFP+ default since 2026-11-05"
+          "note": "sample-exact VRT timestamps over the dedicated SFP+ link"
         },
         "vrt-udp-10g": {
           "status": "validated",
           "tier": 2,
           "workflow": "hw-test.yml",
           "evidence": "https://tfcollins.github.io/hopcap/reports/2026-10-23-tron-first-run.html",
-          "note": "SFP+ to nemo 82599 by default (hw-test 42072932538, 2026-11-05); QSFP lane 0 selectable"
+          "note": "Dedicated SFP+ to the nemo 82599 (hw-test 42072932538, 2026-11-05)"
         },
         "timed-capture": {
           "status": "planned",
