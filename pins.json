@@ -35,8 +35,8 @@
   },
   "labgrid_plugins": {
     "repository": "https://github.com/tfcollins/labgrid-plugins",
-    "revision": "53f62352467bf93584fc226dcde2c3773d995351",
-    "why": "same pin as vrt49 hw-test.yml (vrt49#87) so hopcap and vrt49 share one runner venv contract; 53f6235 = labgrid-plugins main with the XilinxDeviceJTAG serial fix (#189) plus the artifact-free hw-request"
+    "revision": "ea0962d58ef5c251dbde63315d0495056ba6c99c",
+    "why": "same pin as vrt49 hw-test.yml (vrt49#120) and libdatax's lablp leg; ea0962d = labgrid-plugins main with the Zynq-7000 JTAG bootstrap fix (#212: stop, force-mem-accesses, rst -processor), which lablp needs since its SD card boots on power-up (0xF8007080 MMU translation fault in hopcap run 47806391548), and the ADRV1CRR-FMC console reconnect. Drops 53f6235's two side-branch commits, which only change hw-request.yml; hopcap does not call it"
   },
   "vivado": "2025.1"
 }

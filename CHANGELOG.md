@@ -32,6 +32,9 @@ Notable changes to hopcap, newest first. Each entry names the pull request that 
 
 ### Changed
 
+- labgrid-plugins pinned to `ea0962d`, the same pin as vrt49 and libdatax, for the Zynq-7000
+  JTAG bootstrap fix (labgrid-plugins #212). With lablp's SD card booting on power-up, the old pin
+  failed `ps7_init` at `0xF8007080` (MMU section translation fault) in the weekly lablp run.
 - labgrid-plugins pinned to `53f6235` for the JTAG serial fix (#10).
 
 ## 2026-11-06 and earlier
